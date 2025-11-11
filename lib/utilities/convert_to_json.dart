@@ -1,5 +1,4 @@
 import 'dart:ui';
-
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
 Map<String, dynamic> recognisedTextToJson(RecognizedText recognizedText) {
@@ -15,7 +14,7 @@ Map<String, dynamic> recognisedTextToJson(RecognizedText recognizedText) {
         'lines': block.lines.map((line) {
           return {
             'text': line.text,
-            'boundingBox':  rectToMap(line.boundingBox),
+            'boundingBox': rectToMap(line.boundingBox),
             'cornerPoints': line.cornerPoints
                 .map((l) => {'x': l.x, 'y': l.y})
                 .toList(),
@@ -27,19 +26,19 @@ Map<String, dynamic> recognisedTextToJson(RecognizedText recognizedText) {
                     .map((e) => {'x': e.x, 'y': e.y})
                     .toList(),
               };
-            }).toList()
+            }).toList(),
           };
-        }).toList()
+        }).toList(),
       };
-    }).toList()
+    }).toList(),
   };
 }
 
-Map<String, dynamic> rectToMap(Rect rect){
-return {
-  'left': rect.left,
-  'top': rect.top,
-  'right': rect.right,
-  'bottom': rect.bottom,
-};
+Map<String, dynamic> rectToMap(Rect rect) {
+  return {
+    'left': rect.left,
+    'top': rect.top,
+    'right': rect.right,
+    'bottom': rect.bottom,
+  };
 }

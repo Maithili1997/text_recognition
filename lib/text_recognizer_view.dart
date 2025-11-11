@@ -1,9 +1,6 @@
-import 'dart:convert';
-
-import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:text_recognition/convert_to_json.dart';
+import 'package:provider/provider.dart';
+import 'package:text_recognition/controller/process_image_controller.dart';
 import 'package:text_recognition/detector_view.dart';
 
 class TextRecognizerView extends StatefulWidget {
@@ -14,15 +11,9 @@ class TextRecognizerView extends StatefulWidget {
 }
 
 class _TextRecognizerViewState extends State<TextRecognizerView> {
-  var cameraLensDirection = CameraLensDirection.back;
-  final bool canProcess = true;
-  bool isBusy = false;
-  String? text;
-  var textRecognizer = TextRecognizer();
-
-  @override
   @override
   Widget build(BuildContext context) {
+    final imageController = context.watch<ProcessImageController>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Text Recognition'),
@@ -32,25 +23,19 @@ class _TextRecognizerViewState extends State<TextRecognizerView> {
       body: Column(
         children: [
           Expanded(
-            flex: 3,
-            child: Container(
-              color: Colors.black,
-              child: DetectorView(
-                onImage: processImage,
-                initialCameraLensDirection: cameraLensDirection,
-                onCameraLensDirectionChanged: (value) =>
-                    cameraLensDirection = value,
-              ),
-            ),
+            flex: 2,
+            child: Container(color: Colors.black, child: DetectorView()),
           ),
 
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Container(
               width: double.infinity,
               color: Colors.grey.shade100,
               padding: const EdgeInsets.all(12.0),
-              child: SingleChildScrollView(child: Text(text.toString())),
+              child: SingleChildScrollView(
+                child: Text(imageController.text.toString()),
+              ),
             ),
           ),
         ],
@@ -58,40 +43,10 @@ class _TextRecognizerViewState extends State<TextRecognizerView> {
     );
   }
 
-
-  Future<void> processImage(InputImage inputImage) async {
-    if (!canProcess) return; // flag to enable/disable text recognition
-    if (isBusy) return; // to prevent processing multiple frame at once
-    isBusy = true; // block other frames until current one finishes.
-
-    final recognizedText = await textRecognizer.processImage(
-      inputImage,
-    ); // sends the image to ML Kit text recognition model
-
-    final jsonResult = recognisedTextToJson(recognizedText);
-
-    final jsonString = jsonEncode(jsonResult);
-
-    final value = jsonDecode(jsonString);
-
-    final String extractedText = value['text'] ?? '';
-
-    debugPrint('Recognized JSON:\n$extractedText');
-
-    setState(() {
-      text = extractedText;
-    });
-
-    isBusy = false;
-
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   @override
   void dispose() {
-    textRecognizer.close();
+    final imageController = context.read<ProcessImageController>();
+    imageController.textRecognizer.close();
     super.dispose();
   }
 }
